@@ -1,0 +1,25 @@
+---
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const links = [
+  { href: "/", text: "Inicio" },
+  { href: "/planetas", text: "Planetas" },
+  { href: "/personajes", text: "Personajes" },
+];
+---
+<header>
+  <nav>
+    {links.map((link) => (
+      <a href={link.href} class={path === link.href ? "active" : ""}>
+        {link.text}
+      </a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  header { background: #ff7a00; padding: 1rem; }
+  nav { display: flex; justify-content: center; gap: 2rem; }
+  a { color: #101426; text-decoration: none; font-weight: bold; }
+  a.active { border-bottom: 3px solid #101426; }
+</style>
