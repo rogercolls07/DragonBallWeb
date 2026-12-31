@@ -1,0 +1,39 @@
+---
+const res = await fetch("https://dragonball-api.com/api/planets?limit=20");
+if (!res.ok) throw new Error("No se han podido cargar los planetas");
+const { items: planets } = await res.json();
+---
+<input type="search" id="planet-search" placeholder="Buscar planeta..." />
+
+<ul class="grid">
+  {planets.map((planet) => (
+    <li class="card" data-name={planet.name.toLowerCase()}>
+      <img src={planet.image} alt={planet.name} loading="lazy" />
+      <h2>{planet.name}</h2>
+      <p class="estado">{planet.isDestroyed ? "💥 Destruido" : "🌍 Existe"}</p>
+      <p>{planet.description}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  const input = document.querySelector("#planet-search");
+  const cards = document.querySelectorAll("[data-name]");
+
+  input?.addEventListener("input", () => {
+    const text = input.value.toLowerCase().trim();
+    cards.forEach((card) => {
+      card.hidden = !card.dataset.name.includes(text);
+    });
+  });
+</script>
+
+<style>
+  input { width: 100%; padding: 0.75rem; margin-bottom: 1.5rem; border-radius: 8px; border: none; }
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+  .card { background: #1c2340; border-radius: 12px; padding: 1rem; }
+  .card[hidden] { display: none; }
+  img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+  h2 { color: #ff9f1c; margin-top: 0.5rem; }
+  .estado { font-weight: bold; margin-bottom: 0.5rem; }
+</style>
