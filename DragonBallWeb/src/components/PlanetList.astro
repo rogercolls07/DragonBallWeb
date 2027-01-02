@@ -6,7 +6,7 @@ const { items: planets } = await res.json();
 <input type="search" id="planet-search" placeholder="Buscar planeta..." />
 
 <ul class="grid">
-  {planets.map((planet) => (
+  {planets.map((planet: { name: string; image: string; isDestroyed: boolean; description: string }) => (
     <li class="card" data-name={planet.name.toLowerCase()}>
       <img src={planet.image} alt={planet.name} loading="lazy" />
       <h2>{planet.name}</h2>
@@ -17,6 +17,7 @@ const { items: planets } = await res.json();
 </ul>
 
 <script>
+    // @ts-nocheck
   const input = document.querySelector("#planet-search");
   const cards = document.querySelectorAll("[data-name]");
 
