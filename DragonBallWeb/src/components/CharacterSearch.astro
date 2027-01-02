@@ -1,0 +1,85 @@
+<div class="filtros">
+  <input type="search" id="name" placeholder="Buscar personaje..." />
+  <select id="race"><option value="">Todas las razas</option></select>
+  <select id="affiliation"><option value="">Todas las afiliaciones</option></select>
+</div>
+
+<p id="status">Cargando personajes...</p>
+<ul id="characters"></ul>
+
+<script>
+  const nameInput = document.querySelector("#name");
+  const raceSelect = document.querySelector("#race");
+  const affiliationSelect = document.querySelector("#affiliation");
+  const status = document.querySelector("#status");
+  const list = document.querySelector("#characters");
+
+  let characters = [];
+
+  function fillSelect(select, field) {
+    const values = [...new Set(characters.map((c) => c[field]))].sort();
+    values.forEach((value) => select.add(new Option(value, value)));
+  }
+
+  function createCard(character) {
+    const card = document.createElement("li");
+
+    const img = document.createElement("img");
+    img.src = character.image;
+    img.alt = character.name;
+    img.loading = "lazy";
+
+    const title = document.createElement("h2");
+    title.textContent = character.name;
+
+    const info = document.createElement("p");
+    info.textContent = `${character.race} · ${character.affiliation}`;
+
+    const ki = document.createElement("p");
+    ki.textContent = `Ki: ${character.ki} | Máx: ${character.maxKi}`;
+
+    card.append(img, title, info, ki);
+    return card;
+  }
+
+  function render() {
+    const text = nameInput.value.toLowerCase().trim();
+    const filtered = characters.filter((c) =>
+      c.name.toLowerCase().includes(text) &&
+      (!raceSelect.value || c.race === raceSelect.value) &&
+      (!affiliationSelect.value || c.affiliation === affiliationSelect.value)
+    );
+
+    list.replaceChildren(...filtered.map(createCard));
+    status.textContent = `${filtered.length} personajes encontrados`;
+  }
+
+  async function loadCharacters() {
+    try {
+      const res = await fetch("https://dragonball-api.com/api/characters?limit=100");
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      characters = data.items;
+      fillSelect(raceSelect, "race");
+      fillSelect(affiliationSelect, "affiliation");
+      render();
+    } catch (error) {
+      status.textContent = "No se han podido cargar los personajes.";
+      console.error(error);
+    }
+  }
+
+  nameInput.addEventListener("input", render);
+  raceSelect.addEventListener("change", render);
+  affiliationSelect.addEventListener("change", render);
+  loadCharacters();
+</script>
+
+<style is:global>
+  .filtros { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+  .filtros input, .filtros select { padding: 0.75rem; border-radius: 8px; border: none; flex: 1 1 200px; }
+  #characters { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+  #characters li { background: #1c2340; border-radius: 12px; padding: 1rem; text-align: center; }
+  #characters img { width: 100%; height: 280px; object-fit: contain; }
+  #characters h2 { color: #ff9f1c; }
+</style>
